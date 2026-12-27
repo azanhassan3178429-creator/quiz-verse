@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUIZ VERSE | Premium Quiz</title>
+<style>
+*{box-sizing:border-box}
+:root{--gold:#e8bd55;--bg:#08090c}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif;min-height:100vh;background-image:radial-gradient(ellipse at 50% -20%,#49371355,transparent 55%)}
+header{height:76px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff16;background:#090a0eef;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:900;letter-spacing:4px;color:var(--gold)}
+.logo span{color:white}
+.navtag{font-size:11px;color:#aaa;letter-spacing:2px}
+main{max-width:1160px;margin:auto;padding:35px 22px 70px}
+.hero{text-align:center;padding:25px 0 30px}
+.eyebrow{color:var(--gold);font-size:11px;letter-spacing:5px;font-weight:bold}
+.hero h1{font-size:clamp(34px,5vw,54px);margin:13px 0}
+.hero h1 span{color:var(--gold)}
+.hero p{color:#999;line-height:1.7}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:38px 0 18px}
+.sectionhead h2{font-size:21px}
+.sectionhead span{font-size:11px;color:#a98a4c;letter-spacing:2px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.category{overflow:hidden;border-radius:13px;border:1px solid #ffffff20;background:#15161b;cursor:pointer;transition:.3s}
+.category:hover{transform:translateY(-5px);border-color:var(--gold)}
+.photo{height:190px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+.cardbody{padding:17px 18px 19px}
+.cardbody h3{font-size:17px;color:#f4d58d}
+.cardbody p{font-size:12px;color:#85858b}
+.cardbottom{display:flex;justify-content:space-between;margin-top:17px}
+.start,.arrow{color:var(--gold);font-weight:bold}
+#quiz,#result{display:none;max-width:760px;margin:35px auto;background:linear-gradient(145deg,#191a20,#101116);border:1px solid #8c6d31;border-radius:16px;padding:28px}
+.quiztop{display:flex;justify-content:space-between;gap:12px;color:#bda36c;font-size:12px}
+.track{height:5px;background:#333;border-radius:10px;margin:18px 0 25px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#bd8521,#ffe39a);width:0;transition:.3s}
+#quizTitle{color:var(--gold);font-size:13px;letter-spacing:2px}
+#question{font-size:24px;line-height:1.5;margin:20px 0 25px}
+.option{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#202128;color:white;border:1px solid #ffffff1c;border-radius:9px;padding:15px;margin:11px 0;font-size:15px;transition:.2s}
+.option:hover:not(:disabled){border-color:var(--gold);background:#30291b}
+.option:disabled{cursor:default;opacity:.85}
+.letter{width:31px;height:31px;display:grid;place-items:center;border:1px solid #9c7b3c;border-radius:7px;color:var(--gold);flex-shrink:0;font-weight:bold}
+#feedback{color:var(--gold);text-align:center;min-height:65px;margin:15px;font-size:19px;font-weight:bold}
+.clap-icon{display:inline-block;font-size:38px;transform-origin:center;animation:clapBounce .32s ease-in-out infinite alternate}
+@keyframes clapBounce{from{transform:scale(1) rotate(-12deg)}to{transform:scale(1.35) rotate(12deg)}}
+.wrong-icon{font-size:35px;display:inline-block;animation:wrongShake .35s ease}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.goldbtn{padding:12px 22px;border-radius:7px;font-weight:bold;background:linear-gradient(135deg,#f8d77e,#c58d22);color:#17120a;border:0;cursor:pointer}
+.back{background:transparent;border:1px solid #555;color:#ddd;padding:11px 18px;border-radius:7px;cursor:pointer}
+#result{text-align:center;padding:45px 25px}
+#score{font-size:54px;color:var(--gold);margin:20px}
+#message{color:#aaa;line-height:1.6}
+.smallnote{text-align:center;color:#666;font-size:11px;margin-top:35px}
+
+/* SEPARATE ANIMATED CONTINUE CARDS */
+#continueSection{display:none;margin:25px 0 35px}
+#continueCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.continue-card{
+ position:relative;overflow:hidden;padding:20px;border-radius:13px;
+ background:linear-gradient(145deg,#211b0e,#111217);
+ border:1px solid #b88a35;
+ box-shadow:0 0 15px #d9a52b22;
+ animation:continueFloat 3s ease-in-out infinite,continueGlow 2s infinite alternate;
+}
+.continue-card:nth-child(even){animation-delay:.5s}
+@keyframes continueFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes continueGlow{from{box-shadow:0 0 8px #d9a52b22}to{box-shadow:0 0 24px #d9a52b77}}
+.continue-card h3{color:#ffe39a;margin:0 0 9px;font-size:17px}
+.continue-card p{color:#aaa;font-size:12px;margin:7px 0}
+.continue-progress{height:6px;background:#39332a;border-radius:10px;overflow:hidden;margin:13px 0}
+.continue-progress div{height:100%;background:linear-gradient(90deg,#b77b12,#ffe39a);border-radius:10px}
+.continue-card button{
+ width:100%;padding:12px;border:1px solid #ffe39a;border-radius:8px;
+ color:#17120a;font-weight:bold;cursor:pointer;
+ background:linear-gradient(120deg,#f8d77e,#c58d22,#ffe9a8);
+ background-size:200% 100%;animation:buttonShine 3s linear infinite;
+}
+@keyframes buttonShine{to{background-position:200% 0}}
+@media(prefers-reduced-motion:reduce){
+ .continue-card,.continue-card button{animation:none}
+}
+@media(max-width:750px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.photo{height:155px}}
+@media(max-width:480px){
+ header{padding:0 18px}.grid{grid-template-columns:1fr}
+ .photo{height:190px}.navtag{display:none}
+ main{padding:20px 15px}#quiz{padding:20px}
+ #question{font-size:20px}#continueCards{grid-template-columns:1fr}
+}
+
+/* FUTURISTIC CINEMATIC INTRO */
+#intro{position:fixed;inset:0;z-index:9999;overflow:hidden;background:radial-gradient(ellipse at center,#30220b 0%,#08090c 55%,#000 100%);display:flex;align-items:center;justify-content:center}
+#intro.hide{animation:introOut 1s forwards}
+@keyframes introOut{to{opacity:0;visibility:hidden}}
+.intro-stars{position:absolute;inset:0;overflow:hidden}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe6a0;box-shadow:0 0 12px #ffc94d;animation:starFly 3s linear infinite}
+@keyframes starFly{from{transform:translateY(110vh) scale(.4);opacity:0}20%{opacity:1}to{transform:translateY(-15vh) scale(1.5);opacity:0}}
+.intro-content{position:relative;z-index:5;text-align:center;width:100%;padding:20px}
+.intro-hud{position:relative;max-width:760px;margin:0 auto;padding:28px 24px 24px;border:1px solid #d7a83e66;border-radius:22px;background:linear-gradient(145deg,#10151ddf,#090b10ef);box-shadow:0 0 45px #d9a52b33,inset 0 0 35px #d9a52b12;backdrop-filter:blur(8px)}
+.intro-hud:before,.intro-hud:after{content:"";position:absolute;width:34px;height:34px;border-color:#ffe39a;border-style:solid}
+.intro-hud:before{top:-2px;left:-2px;border-width:2px 0 0 2px;border-radius:8px 0 0}
+.intro-hud:after{bottom:-2px;right:-2px;border-width:0 2px 2px 0;border-radius:0 0 8px}
+.loading-panel{max-width:520px;margin:25px auto 0;text-align:left}
+.loading-top{display:flex;justify-content:space-between;align-items:center;color:#d9bd7a;font-size:11px;letter-spacing:2px;margin-bottom:10px}
+#loadingPercent{font-size:20px;font-weight:900;color:#ffe39a;letter-spacing:1px}
+.loading-track{height:13px;padding:2px;border:1px solid #b88a35;border-radius:20px;background:#080a0e;box-shadow:0 0 18px #e8bd5533;overflow:hidden}
+#loadingFill{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#a66e13,#ffe69b,#d79c27);box-shadow:0 0 15px #ffd76a;transition:width .12s linear}
+#loadingStatus{color:#a9a9a9;font-size:10px;letter-spacing:1.5px;margin-top:11px;text-align:center;min-height:14px}
+.hud-rings{position:absolute;top:50%;left:50%;width:min(75vw,560px);aspect-ratio:1;border:1px solid #e8bd5522;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:ringRotate 18s linear infinite}
+.hud-rings:before,.hud-rings:after{content:"";position:absolute;inset:8%;border:1px dashed #e8bd5544;border-radius:50%}
+.hud-rings:after{inset:18%;border-style:solid;border-color:#e8bd5522;animation:ringRotate 12s linear infinite reverse}
+@keyframes ringRotate{to{rotate:360deg}}
+@media(max-width:520px){.intro-hud{padding:22px 13px}.intro-title{letter-spacing:3px}.intro-small{letter-spacing:3px}.intro-tag{letter-spacing:2px}}
+.intro-small{color:#e6bd5c;letter-spacing:7px;font-size:11px;opacity:0;animation:fadeIn 1s 1s forwards}
+.intro-title{font-size:clamp(38px,9vw,90px);font-weight:1000;letter-spacing:7px;margin:8px 0;color:#ffe5a0;text-shadow:0 0 10px #e6b949,0 0 30px #d59a24,0 0 65px #b77b12;opacity:0;animation:logoReveal 1.4s 2.4s forwards,goldPulse 2.8s 3.9s infinite alternate}
+.intro-title span{color:white}
+@keyframes logoReveal{0%{opacity:0;transform:scale(.3);filter:blur(20px)}65%{opacity:1;transform:scale(1.12);filter:blur(0)}100%{opacity:1;transform:scale(1)}}
+@keyframes goldPulse{from{text-shadow:0 0 8px #e6b949,0 0 22px #d59a24}to{text-shadow:0 0 18px #fff0b5,0 0 42px #e8bd55,0 0 75px #b77b12}}
+.intro-title.float-mode{animation:logoReveal 1.4s 2.4s forwards,titleFloat 3s 3.9s infinite ease-in-out}
+@keyframes titleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+.intro-title.neon-mode{color:#fff;animation:logoReveal 1.4s 2.4s forwards,neonPulse 1.8s 3.9s infinite alternate}
+@keyframes neonPulse{from{text-shadow:0 0 5px #fff,0 0 15px #00c8ff,0 0 30px #008cff}to{text-shadow:0 0 12px #fff,0 0 30px #00c8ff,0 0 65px #0077ff}}
+.animation-picker{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:17px auto 0;color:#d5bd84;font-size:11px;letter-spacing:1px}
+.animation-picker select{background:#151923;color:#ffe39a;border:1px solid #a17c36;border-radius:8px;padding:9px 12px;font-size:12px;outline:none;cursor:pointer}
+.intro-line{height:2px;width:0;margin:18px auto;background:linear-gradient(90deg,transparent,#ffe39a,transparent);animation:lineGrow 1.4s 3s forwards}
+@keyframes lineGrow{to{width:min(420px,80vw)}}
+.intro-tag{color:#d5bd84;letter-spacing:5px;font-size:11px;opacity:0;animation:fadeIn 1s 3.4s forwards}
+@keyframes fadeIn{to{opacity:1}}
+.intro-globe{position:absolute;font-size:90px;opacity:.13;animation:globeSpin 12s linear infinite;top:12%;left:8%;filter:drop-shadow(0 0 20px #e5b94b)}
+@keyframes globeSpin{to{transform:rotate(360deg)}}
+.intro-door{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#100c05,#6d4b13,#171006);z-index:3;border:2px solid #b78a32;box-shadow:0 0 35px #d9a52b66}
+.intro-door.left{left:0;transform-origin:left;animation:doorLeft 2s 1s forwards}
+.intro-door.right{right:0;transform-origin:right;animation:doorRight 2s 1s forwards}
+@keyframes doorLeft{to{transform:perspective(900px) rotateY(-105deg);opacity:.1}}
+@keyframes doorRight{to{transform:perspective(900px) rotateY(105deg);opacity:.1}}
+.intro-lightning{position:absolute;inset:0;z-index:2;pointer-events:none;background:white;opacity:0;animation:flash .7s 2.1s 2}
+@keyframes flash{0%,100%{opacity:0}15%{opacity:.7}30%{opacity:0}55%{opacity:.35}70%{opacity:0}}
+.intro-scan{position:absolute;left:0;right:0;height:3px;top:0;z-index:4;background:linear-gradient(90deg,transparent,#fff1a8,transparent);box-shadow:0 0 22px #f4c85b;animation:scan 3s 2.5s infinite}
+@keyframes scan{to{top:100%}}
+.intro-skip{position:absolute;bottom:25px;right:25px;z-index:10;color:#d9bd7a;background:#16120b;border:1px solid #a17c36;padding:10px 18px;border-radius:30px;cursor:pointer;font-size:12px}
+.intro-skip:hover{background:#3b2b10}
+@media(prefers-reduced-motion:reduce){.star,.intro-globe,.intro-scan{animation:none}}
+</style>
+</head>
+<body>
+
+<div id="intro">
+ <div class="intro-stars" id="introStars"></div>
+ <div class="intro-globe">🌍</div>
+ <div class="intro-door left"></div>
+ <div class="intro-door right"></div>
+ <div class="intro-lightning"></div>
+ <div class="intro-scan"></div>
+ <div class="hud-rings"></div>
+ <div class="intro-content">
+  <div class="intro-hud">
+   <div class="intro-small">WELCOME TO THE ULTIMATE CHALLENGE</div>
+   <div class="intro-title" id="introTitle">QUIZ <span>VERSE</span></div>
+   <div class="intro-line"></div>
+   <div class="intro-tag">LEARN • PLAY • ACHIEVE</div>
+   <div class="animation-picker">
+    <label for="titleAnimation">TITLE ANIMATION</label>
+    <select id="titleAnimation" onchange="changeIntroAnimation(this.value)">
+     <option value="gold">GOLD GLOW</option>
+     <option value="float">FLOATING</option>
+     <option value="neon">NEON PULSE</option>
+    </select>
+   </div>
+   <div class="loading-panel">
+    <div class="loading-top">
+     <span>INITIALIZING KNOWLEDGE SYSTEM</span>
+     <span id="loadingPercent">0%</span>
+    </div>
+    <div class="loading-track"><div id="loadingFill"></div></div>
+    <div id="loadingStatus">BOOTING QUIZ VERSE...</div>
+   </div>
+  </div>
+ </div>
+ <button class="intro-skip" onclick="finishIntro()">SKIP INTRO →</button>
+</div>
+
+<header>
+ <div class="logo">QUIZ <span>VERSE</span></div>
+ <div class="navtag">LEARN • PLAY • ACHIEVE</div>
+</header>
+
+<main>
+<section id="home">
+ <div class="hero">
+  <div class="eyebrow">THE WORLD OF KNOWLEDGE</div>
+  <h1>Challenge Your <span>Mind.</span></h1>
+  <p>Test your knowledge. Explore new subjects.<br>Every question makes you smarter.</p>
+ </div>
+
+ <section id="continueSection">
+  <div class="sectionhead">
+   <h2>Continue Your Quizzes</h2>
+   <span>SAVED PROGRESS</span>
+  </div>
+  <div id="continueCards"></div>
+ </section>
+
+ <div class="sectionhead"><h2>Explore Categories</h2><span>01 — 06</span></div>
+ <div class="grid" id="categories"></div>
+ <div class="smallnote">QUIZ VERSE • KNOWLEDGE IS POWER</div>
+</section>
+
+<section id="quiz">
+ <div class="quiztop"><span id="quizTitle"></span><span id="progress"></span></div>
+ <div class="track"><div class="fill" id="fill"></div></div>
+ <div id="question"></div>
+ <div id="options"></div>
+ <div id="feedback"></div>
+ <button class="back" onclick="goHome()">← Back to categories</button>
+</section>
+
+<section id="result">
+ <div class="eyebrow">YOUR PERFORMANCE</div>
+ <h1>Quiz Completed!</h1>
+ <div id="score"></div>
+ <p id="message"></p>
+ <button class="goldbtn" onclick="goHome()">PLAY AGAIN</button>
+</section>
+</main>
+
+<script>
+const categories=[
+{name:"General Knowledge",desc:"Discover facts about our world.",image:"images/general.jpg",questions:[
+["Pakistan ka dar-ul-hukumat kya hai?",["Karachi","Islamabad","Lahore","Hyderabad"],1],
+["Duniya ka sab se bara samandar konsa hai?",["Atlantic","Indian","Pacific","Arctic"],2],
+["Ek haftay mein kitne din hote hain?",["5","6","7","8"],2],
+["Pakistan ka qaumi janwar konsa hai?",["Sher","Markhor","Hiran","Oont"],1],
+["Duniya ka sab se bara continent konsa hai?",["Asia","Africa","Europe","Australia"],0],
+["Pakistan ka qaumi phool konsa hai?",["Gulab","Chambeli","Suraj mukhi","Tulip"],1],
+["Pakistan ka qaumi parinda konsa hai?",["Shaheen","Kabootar","Chakor","Mor"],2],
+["Pakistan ki qaumi zuban kya hai?",["Sindhi","Punjabi","Urdu","English"],2],
+["Pakistan kab azaad hua?",["1940","1947","1950","1956"],1],
+["Pakistan ka qaumi khel kya hai?",["Cricket","Hockey","Football","Kabaddi"],1],
+["Duniya ka sab se bara janwar konsa hai?",["Hathi","Blue whale","Giraffe","Shark"],1],
+["Ek saal mein kitne mahine hote hain?",["10","11","12","13"],2],
+["Ek din mein kitne ghante hote hain?",["12","18","24","30"],2],
+["Pakistan ka sab se bara shehar konsa hai?",["Lahore","Karachi","Quetta","Peshawar"],1],
+["Pakistan ka qaumi darakht konsa hai?",["Neem","Deodar","Aam","Peepal"],1],
+["Duniya ka sab se uncha pahaar konsa hai?",["K2","Nanga Parbat","Mount Everest","Kilimanjaro"],2],
+["Computer ka istemal kis kaam mein hota hai?",["Sirf khana pakane","Maloomat aur kaam","Sirf sona","Sirf safar"],1],
+["Insan ke kitne haath hote hain?",["1","2","3","4"],1],
+["Traffic signal mein rukne ka rang konsa hai?",["Hara","Peela","Laal","Neela"],2],
+["Pakistan ka qaumi rang konsa hai?",["Laal aur peela","Hara aur safed","Neela aur safed","Kala aur safed"],1]
+]},
+{name:"Science",desc:"Explore science and discoveries.",image:"images/science.jpg",questions:[
+["Insan saans lene ke liye konsi gas istemal karta hai?",["Carbon dioxide","Oxygen","Nitrogen","Hydrogen"],1],
+["Suraj kya hai?",["Sitarah","Sayarah","Chand","Comet"],0],
+["Pani ka chemical formula kya hai?",["CO2","O2","H2O","NaCl"],2],
+["Pauday apni ghiza kis amal se banate hain?",["Photosynthesis","Evaporation","Freezing","Melting"],0],
+["Insani jism mein khoon pump karne wala aza konsa hai?",["Dimagh","Dil","Phephray","Gurday"],1],
+["Zameen ka qudrati satellite konsa hai?",["Suraj","Chand","Mars","Venus"],1],
+["Pani aam tor par kitne degree Celsius par jamta hai?",["0","10","50","100"],0],
+["Pani aam tor par kitne degree Celsius par ubalta hai?",["0","25","50","100"],3],
+["Pauday kis gas ko hawa se lete hain?",["Oxygen","Carbon dioxide","Helium","Hydrogen"],1],
+["Insan ke jism mein kitni aankhen hoti hain?",["1","2","3","4"],1],
+["Ham kis sayaray par rehte hain?",["Mars","Venus","Zameen","Jupiter"],2],
+["Suraj se roshni kis tarah milti hai?",["Energy se","Barish se","Hawa se","Mitti se"],0],
+["Baraf pani ki konsi halat hai?",["Gas","Liquid","Solid","Plasma"],2],
+["Insani jism ka sab se bara aza konsa hai?",["Dil","Jild","Dimagh","Aankh"],1],
+["Doodh mein aam tor par konsa mineral hota hai?",["Calcium","Iron","Gold","Silver"],0],
+["Awaz kis mein safar nahi kar sakti?",["Hawa","Pani","Vacuum","Loha"],2],
+["Bijli ka acha conductor konsa hai?",["Lakri","Plastic","Copper","Rubber"],2],
+["Khoon ka rang aam tor par kya hota hai?",["Neela","Laal","Hara","Peela"],1],
+["Machhli kis se saans leti hai?",["Phephron se","Gills se","Naak se","Jild se"],1],
+["Insan ke jism mein sochne ka markaz kya hai?",["Dil","Dimagh","Jigar","Meda"],1]
+]},
+{name:"Mathematics",desc:"Sharpen your maths skills.",image:"images/math.jpg",questions:[
+["5 + 7 kitne hote hain?",["10","11","12","13"],2],
+["9 × 6 kitna hota hai?",["45","54","56","64"],1],
+["100 ka aadha kitna hai?",["25","40","50","60"],2],
+["Square ki kitni sides hoti hain?",["3","4","5","6"],1],
+["12 ÷ 3 kitna hota hai?",["3","4","5","6"],1],
+["15 + 15 kitne hote hain?",["20","25","30","35"],2],
+["8 × 8 kitna hota hai?",["56","64","72","81"],1],
+["50 ka aadha kitna hai?",["10","20","25","30"],2],
+["100 - 35 kitna hota hai?",["55","65","75","85"],1],
+["7 × 7 kitna hota hai?",["42","49","56","63"],1],
+["81 ÷ 9 kitna hota hai?",["7","8","9","10"],2],
+["25 + 25 kitne hote hain?",["40","45","50","55"],2],
+["11 × 5 kitna hota hai?",["45","50","55","60"],2],
+["90 - 40 kitna hota hai?",["40","50","60","70"],1],
+["144 ÷ 12 kitna hota hai?",["10","11","12","13"],2],
+["3 ka square kitna hota hai?",["6","8","9","12"],2],
+["1 kilometer mein kitne meter hote hain?",["100","500","1000","1500"],2],
+["Ek ghante mein kitne minute hote hain?",["30","45","60","90"],2],
+["10 × 12 kitna hota hai?",["100","110","120","130"],2],
+["200 ka aadha kitna hai?",["50","75","100","150"],2]
+]},
+{name:"Islamic Knowledge",desc:"Learn Islamic knowledge.",image:"images/islamic.jpg",questions:[
+["Muslimon ki muqaddas kitab ka naam kya hai?",["Torah","Quran Majeed","Injeel","Zaboor"],1],
+["Islam ke kitne bunyadi arkaan hain?",["3","4","5","6"],2],
+["Hamare aakhri Nabi ka naam kya hai?",["Hazrat Musa (A.S.)","Hazrat Isa (A.S.)","Hazrat Muhammad (S.A.W.)","Hazrat Ibrahim (A.S.)"],2],
+["Muslim din mein kitni farz namazein parhte hain?",["3","4","5","6"],2],
+["Quran Majeed kis zuban mein nazil hua?",["Arabic","Urdu","Farsi","English"],0],
+["Muslimon ka qibla kya hai?",["Masjid Nabawi","Khana Kaaba","Masjid Aqsa","Mount Uhud"],1],
+["Ramzan ke mahine mein konsa roza rakha jata hai?",["Hajj","Sawm","Zakat","Nikah"],1],
+["Hajj kis shehar mein ada hota hai?",["Madina","Makkah","Taif","Jeddah"],1],
+["Quran Majeed mein kitni suratein hain?",["100","110","114","120"],2],
+["Pehli wahi kis ghaar mein nazil hui?",["Ghaar-e-Hira","Ghaar-e-Thawr","Ghaar-e-Uhud","Ghaar-e-Safa"],0],
+["Islamic calendar ka pehla mahina konsa hai?",["Ramzan","Muharram","Safar","Shawwal"],1],
+["Eid-ul-Fitr kis mahine ke baad aati hai?",["Safar","Ramzan","Rajab","Zil Hajj"],1],
+["Zakat Islam ka konsa rukn hai?",["Pehla","Doosra","Teesra","Chautha"],2],
+["Namaz ke liye bulane ko kya kehte hain?",["Iqamat","Azan","Khutba","Dua"],1],
+["Muslimon ka jummah kis din hota hai?",["Monday","Wednesday","Friday","Sunday"],2],
+["Hazrat Adam (A.S.) ko kya kaha jata hai?",["Pehle Nabi","Aakhri Nabi","Badshah","Farishte"],0],
+["Quran Majeed ki sab se pehli surah konsi hai?",["Al-Baqarah","Al-Fatiha","Al-Ikhlas","An-Naas"],1],
+["Quran Majeed ki sab se lambi surah konsi hai?",["Al-Fatiha","Al-Baqarah","Al-Kausar","Al-Asr"],1],
+["Muslim Eid-ul-Adha par kis ibadat ko yaad karte hain?",["Qurbani","Roza","Safar","Taleem"],0],
+["Masjid mein ibadat kis ki ki jati hai?",["Farishte ki","Allah ki","Insan ki","Suraj ki"],1]
+]},
+{name:"Computer",desc:"Explore the digital world.",image:"images/computer.jpg",questions:[
+["Computer ka dimagh kise kaha jata hai?",["Mouse","CPU","Keyboard","Monitor"],1],
+["Keyboard kis liye istemal hota hai?",["Typing","Printing","Sunne","Tasveer lene"],0],
+["WWW ka full form kya hai?",["World Wide Web","World Web Window","Wide World Work","Web World Wide"],0],
+["Mouse kis qisam ka device hai?",["Input","Output","Storage","Power"],0],
+["Computer screen ko kya kehte hain?",["Printer","Monitor","Scanner","Speaker"],1],
+["Computer mein data save karne ke liye kya use hota hai?",["Storage","Speaker","Mouse","Screen"],0],
+["Printer kis qisam ka device hai?",["Input","Output","Processing","Network"],1],
+["Keyboard par space dene ke liye konsi key hoti hai?",["Enter","Shift","Spacebar","Esc"],2],
+["Computer ka full form hota hai?",["Koi standard full form nahi","Common Operating Machine","Control Machine","Central Office"],0],
+["Internet kya hai?",["Global network","Keyboard","Printer","Game only"],0],
+["Email ka matlab kya hai?",["Electronic mail","Easy mail","Electric machine","Extra mail"],0],
+["USB ka full form kya hai?",["Universal Serial Bus","United System Board","User Storage Box","Universal Screen Base"],0],
+["Computer ko band karne ke amal ko kya kehte hain?",["Restart","Shutdown","Refresh","Download"],1],
+["Windows kya hai?",["Operating system","Keyboard","Mouse","Printer"],0],
+["Computer mein likhne ke liye konsa program use hota hai?",["Paint","Word processor","Calculator","Camera"],1],
+["File delete karne par aam tor par kahan jati hai?",["Recycle Bin","Desktop","Keyboard","Taskbar"],0],
+["Website kholne ke liye kya istemal hota hai?",["Browser","Speaker","Scanner","CPU fan"],0],
+["Computer mein tasveer banane ke liye konsa program use ho sakta hai?",["Paint","Notepad","Clock","Calendar"],0],
+["Laptop mein built-in pointing device kya hota hai?",["Touchpad","Printer","Projector","Speaker"],0],
+["Computer virus kya hota hai?",["Harmful program","Computer part","Screen type","Keyboard key"],0]
+]},
+{name:"World Knowledge",desc:"Explore countries and geography.",image:"images/world.jpg",questions:[
+["Duniya ka sab se bara mulk area ke lihaz se konsa hai?",["China","Russia","Canada","USA"],1],
+["Eiffel Tower kis mulk mein hai?",["Italy","France","Germany","Spain"],1],
+["Japan ka dar-ul-hukumat kya hai?",["Seoul","Beijing","Tokyo","Bangkok"],2],
+["Misr ke mashhoor pyramids kis shehar ke qareeb hain?",["Cairo","London","Rome","Paris"],0],
+["Duniya ka sab se bara continent konsa hai?",["Europe","Asia","Africa","Antarctica"],1],
+["Australia ka dar-ul-hukumat kya hai?",["Sydney","Melbourne","Canberra","Perth"],2],
+["China ka dar-ul-hukumat kya hai?",["Shanghai","Beijing","Wuhan","Hong Kong"],1],
+["Turkey ka dar-ul-hukumat kya hai?",["Istanbul","Ankara","Izmir","Bursa"],1],
+["Saudi Arabia ka dar-ul-hukumat kya hai?",["Jeddah","Makkah","Riyadh","Madina"],2],
+["United Kingdom ka dar-ul-hukumat kya hai?",["Manchester","London","Liverpool","Bristol"],1],
+["Bangladesh ka dar-ul-hukumat kya hai?",["Chittagong","Dhaka","Khulna","Sylhet"],1],
+["Afghanistan ka dar-ul-hukumat kya hai?",["Kabul","Kandahar","Herat","Mazar"],0],
+["Iran ka dar-ul-hukumat kya hai?",["Tabriz","Shiraz","Tehran","Mashhad"],2],
+["Nepal ka dar-ul-hukumat kya hai?",["Pokhara","Kathmandu","Lalitpur","Biratnagar"],1],
+["Italy ka dar-ul-hukumat kya hai?",["Venice","Milan","Rome","Naples"],2],
+["Germany ka dar-ul-hukumat kya hai?",["Munich","Berlin","Hamburg","Bonn"],1],
+["Canada ka dar-ul-hukumat kya hai?",["Toronto","Vancouver","Ottawa","Montreal"],2],
+["Brazil ka dar-ul-hukumat kya hai?",["Rio de Janeiro","Sao Paulo","Brasilia","Salvador"],2],
+["United States ka dar-ul-hukumat kya hai?",["New York","Washington, D.C.","Los Angeles","Chicago"],1],
+["France ka dar-ul-hukumat kya hai?",["Paris","Lyon","Nice","Marseille"],0]
+]}
+];
+
+// Har category ke 20 sawalon ko 5 styles mein 100 entries banaya gaya hai.
+function makeHundred(list){
+ const result=[];
+ const styles=[
+  q=>q,
+  q=>"Sahi jawab chuno: "+q,
+  q=>"Apni maloomat azmao: "+q,
+  q=>"Is sawal ka durust jawab kya hai? "+q,
+  q=>"Quiz challenge: "+q
+ ];
+ list.forEach(q=>styles.forEach(style=>result.push([style(q[0]),q[1].slice(),q[2]])));
+ return result.sort(()=>Math.random()-.5);
+}
+
+let current=null,index=0,points=0,locked=false;
+let currentCategoryIndex=-1;
+let audioContext=null;
+let introTimer=null,loadingInterval=null,loadingStartTime=0;
+const INTRO_DURATION=15000;
+const SAVE_KEY="quizVerseProgressV2";
+
+function changeIntroAnimation(mode){
+ const title=document.getElementById("introTitle");
+ if(!title)return;
+ title.classList.remove("float-mode","neon-mode");
+ if(mode==="float")title.classList.add("float-mode");
+ else if(mode==="neon")title.classList.add("neon-mode");
+}
+
+function createIntroStars(){
+ const box=document.getElementById("introStars");
+ for(let i=0;i<65;i++){
+  const s=document.createElement("i");
+  s.className="star";
+  s.style.left=Math.random()*100+"%";
+  s.style.animationDelay=Math.random()*3+"s";
+  s.style.animationDuration=(2+Math.random()*4)+"s";
+  s.style.opacity=Math.random();
+  box.appendChild(s);
+ }
+}
+
+function updateLoading(){
+ const elapsed=Date.now()-loadingStartTime;
+ const percent=Math.min(100,Math.floor((elapsed/INTRO_DURATION)*100));
+ document.getElementById("loadingPercent").textContent=percent+"%";
+ document.getElementById("loadingFill").style.width=percent+"%";
+ const status=percent<20?"BOOTING QUIZ VERSE...":percent<40?"LOADING KNOWLEDGE DATABASE...":percent<60?"CALIBRATING SMART QUIZ SYSTEM...":percent<80?"SYNCHRONIZING CATEGORIES...":percent<100?"FINALIZING EXPERIENCE...":"SYSTEM READY • WELCOME!";
+ document.getElementById("loadingStatus").textContent=status;
+ if(percent>=100)finishIntro();
+}
+
+function startLoading(){
+ loadingStartTime=Date.now();
+ updateLoading();
+ loadingInterval=setInterval(updateLoading,120);
+}
+
+function finishIntro(){
+ if(introTimer)clearTimeout(introTimer);
+ if(loadingInterval)clearInterval(loadingInterval);
+ document.getElementById("loadingPercent").textContent="100%";
+ document.getElementById("loadingFill").style.width="100%";
+ document.getElementById("loadingStatus").textContent="SYSTEM READY • WELCOME!";
+ const intro=document.getElementById("intro");
+ if(intro.classList.contains("hide"))return;
+ intro.classList.add("hide");
+ setTimeout(()=>{intro.style.display="none"},1050);
+}
+
+/* MULTI-CATEGORY SAVE SYSTEM */
+function getAllProgress(){
+ try{
+  const data=JSON.parse(localStorage.getItem(SAVE_KEY)||"{}");
+  return data&&typeof data==="object"&&!Array.isArray(data)?data:{};
+ }catch(error){return {};}
+}
+
+function validProgress(saved){
+ return saved&&
+  Array.isArray(saved.playQuestions)&&
+  saved.playQuestions.length===100&&
+  Number.isInteger(Number(saved.index))&&
+  Number(saved.index)>=0&&Number(saved.index)<100&&
+  Number.isFinite(Number(saved.points))&&
+  Number(saved.points)>=0&&Number(saved.points)<=100;
+}
+
+function saveProgress(nextIndex=index){
+ if(!current||!Array.isArray(current.playQuestions)||currentCategoryIndex<0)return;
+ const all=getAllProgress();
+ all[currentCategoryIndex]={
+  index:nextIndex,
+  points:points,
+  playQuestions:current.playQuestions
+ };
+ try{
+  localStorage.setItem(SAVE_KEY,JSON.stringify(all));
+  renderContinueCards();
+ }catch(error){console.log("Progress save nahi ho saka:",error);}
+}
+
+function clearProgress(categoryIndex=currentCategoryIndex){
+ const all=getAllProgress();
+ delete all[categoryIndex];
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(all));}catch(error){}
+ renderContinueCards();
+}
+
+function renderContinueCards(){
+ const section=document.getElementById("continueSection");
+ const box=document.getElementById("continueCards");
+ const all=getAllProgress();
+ box.innerHTML="";
+ let count=0;
+
+ categories.forEach((cat,i)=>{
+  const saved=all[i];
+  if(!validProgress(saved))return;
+  count++;
+
+  const questionNumber=Number(saved.index)+1;
+  const percent=Number(saved.index);
+
+  const card=document.createElement("div");
+  card.className="continue-card";
+
+  const heading=document.createElement("h3");
+  heading.textContent="▶ "+cat.name;
+
+  const detail=document.createElement("p");
+  detail.textContent="Question "+questionNumber+" / 100";
+
+  const score=document.createElement("p");
+  score.textContent="Correct answers: "+saved.points;
+
+  const bar=document.createElement("div");
+  bar.className="continue-progress";
+  const fill=document.createElement("div");
+  fill.style.width=percent+"%";
+  bar.appendChild(fill);
+
+  const button=document.createElement("button");
+  button.textContent="▶ CONTINUE "+cat.name.toUpperCase();
+  button.onclick=()=>resumeSavedQuiz(i);
+
+  card.append(heading,detail,score,bar,button);
+  box.appendChild(card);
+ });
+
+ section.style.display=count?"block":"none";
+}
+
+function playClap(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  if(!audioContext)audioContext=new AC();
+  if(audioContext.state==="suspended")audioContext.resume();
+  const ctx=audioContext;
+  [0,0.09,0.19].forEach(delay=>{
+   const duration=.075;
+   const buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*duration),ctx.sampleRate);
+   const data=buffer.getChannelData(0);
+   for(let i=0;i<data.length;i++){
+    const fade=1-i/data.length;
+    data[i]=(Math.random()*2-1)*fade*fade;
+   }
+   const source=ctx.createBufferSource();
+   source.buffer=buffer;
+   const filter=ctx.createBiquadFilter();
+   filter.type="bandpass";
+   filter.frequency.value=1500;
+   filter.Q.value=.8;
+   const gain=ctx.createGain();
+   const start=ctx.currentTime+delay;
+   gain.gain.setValueAtTime(.0001,start);
+   gain.gain.exponentialRampToValueAtTime(.45,start+.008);
+   gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+   source.connect(filter);
+   filter.connect(gain);
+   gain.connect(ctx.destination);
+   source.start(start);
+   source.stop(start+duration);
+  });
+ }catch(error){console.log("Audio not available:",error);}
+}
+
+function showCategories(){
+ const box=document.getElementById("categories");
+ box.innerHTML="";
+ categories.forEach((cat,i)=>{
+  const card=document.createElement("div");
+  card.className="category";
+  const photo=document.createElement("div");
+  photo.className="photo";
+  const img=document.createElement("img");
+  img.src=cat.image;
+  img.alt=cat.name;
+  img.onerror=()=>{img.alt="Picture not found";img.style.opacity=".2";};
+  photo.appendChild(img);
+  const body=document.createElement("div");
+  body.className="cardbody";
+  const h=document.createElement("h3");
+  h.textContent=cat.name;
+  const p=document.createElement("p");
+  p.textContent=cat.desc;
+  const bottom=document.createElement("div");
+  bottom.className="cardbottom";
+  const start=document.createElement("span");
+  start.className="start";
+  start.textContent="START QUIZ";
+  const arrow=document.createElement("span");
+  arrow.className="arrow";
+  arrow.textContent="→";
+  bottom.append(start,arrow);
+  body.append(h,p,bottom);
+  card.append(photo,body);
+  card.onclick=()=>startQuiz(i);
+  box.appendChild(card);
+ });
+}
+
+function startQuiz(i){
+ currentCategoryIndex=i;
+ current=categories[i];
+ current.playQuestions=makeHundred(current.questions);
+ index=0;
+ points=0;
+
+ // Sirf isi category ki purani progress reset hogi.
+ clearProgress(i);
+ saveProgress(0);
+
+ document.getElementById("home").style.display="none";
+ document.getElementById("result").style.display="none";
+ document.getElementById("quiz").style.display="block";
+ document.getElementById("quizTitle").textContent=current.name.toUpperCase();
+ showQuestion();
+}
+
+function showQuestion(){
+ locked=false;
+ const q=current.playQuestions[index];
+ document.getElementById("progress").textContent="QUESTION "+(index+1)+" / 100";
+ document.getElementById("fill").style.width=(index/100*100)+"%";
+ document.getElementById("question").textContent=q[0];
+ document.getElementById("feedback").innerHTML="";
+ const box=document.getElementById("options");
+ box.innerHTML="";
+ q[1].forEach((answer,i)=>{
+  const btn=document.createElement("button");
+  btn.className="option";
+  const letter=document.createElement("span");
+  letter.className="letter";
+  letter.textContent=["A","B","C","D"][i];
+  const label=document.createElement("span");
+  label.textContent=answer;
+  btn.append(letter,label);
+  btn.onclick=()=>chooseAnswer(i);
+  box.appendChild(btn);
+ });
+}
+
+function chooseAnswer(i){
+ if(locked)return;
+ locked=true;
+ const q=current.playQuestions[index];
+ const buttons=document.querySelectorAll(".option");
+ const feedback=document.getElementById("feedback");
+ if(i===q[2]){
+  points++;
+  feedback.innerHTML='<span class="clap-icon">👏</span><br>Sahi Jawab! Shabash!';
+  playClap();
+  buttons[i].style.borderColor="#48d17b";
+  buttons[i].style.background="#153522";
+ }else{
+  feedback.innerHTML='<span class="wrong-icon">❌</span><br>Ghalat Jawab!<br>Sahi jawab: '+q[1][q[2]];
+  buttons[i].style.borderColor="#ff5555";
+  buttons[i].style.background="#421b1b";
+  buttons[q[2]].style.borderColor="#48d17b";
+ }
+ buttons.forEach(b=>b.disabled=true);
+ saveProgress(index+1);
+
+ setTimeout(()=>{
+  index++;
+  if(index<100){
+   showQuestion();
+   saveProgress(index);
+  }else{
+   showResult();
+  }
+ },1200);
+}
+
+function showResult(){
+ // Sirf mukammal hone wali category ki progress delete hogi.
+ clearProgress(currentCategoryIndex);
+ document.getElementById("quiz").style.display="none";
+ document.getElementById("result").style.display="block";
+ document.getElementById("score").textContent=points+" / 100";
+ document.getElementById("message").textContent=
+  points===100
+  ?"Excellent! Tamam jawab sahi hain!"
+  :"Bohat khoob! Mazeed practice karo aur dobara koshish karo.";
+}
+
+function goHome(){
+ document.getElementById("quiz").style.display="none";
+ document.getElementById("result").style.display="none";
+ document.getElementById("home").style.display="block";
+ renderContinueCards();
+}
+
+function resumeSavedQuiz(categoryIndex){
+ const all=getAllProgress();
+ const saved=all[categoryIndex];
+
+ if(!categories[categoryIndex]||!validProgress(saved)){
+  clearProgress(categoryIndex);
+  return;
+ }
+
+ currentCategoryIndex=categoryIndex;
+ current=categories[categoryIndex];
+ current.playQuestions=saved.playQuestions;
+ index=Number(saved.index);
+ points=Number(saved.points);
+
+ document.getElementById("home").style.display="none";
+ document.getElementById("result").style.display="none";
+ document.getElementById("quiz").style.display="block";
+ document.getElementById("quizTitle").textContent=current.name.toUpperCase();
+ showQuestion();
+}
+
+// App start
+createIntroStars();
+showCategories();
+renderContinueCards();
+startLoading();
+introTimer=setTimeout(finishIntro,INTRO_DURATION);
+</script>
+</body>
+</html>
